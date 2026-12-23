@@ -23,8 +23,10 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-34" "build-tools;34.0.0" >/dev/null
-      - name: Install Pillow
-        run: pip install pillow
+      - name: Install Pillow and Japanese font
+        run: |
+          pip install pillow
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
       - name: Build all APKs
         run: ./build.sh
       - name: Upload APK artifacts

@@ -4,7 +4,13 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
+FONT_CANDIDATES = [
+    os.environ.get("MABU_FONT", ""),
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+]
+FONT = next((f for f in FONT_CANDIDATES if f and os.path.exists(f)), None)
 
 # 💡 アプリ定義（フォルダ名、表示名、パッケージ、記号、色、権限）
 APPS = [
@@ -52,12 +58,25 @@ def make_icon(path, char, accent, size):
 
 
 def main():
+    if FONT is None:
+        # 💡 日本語フォントが無い環境では、コミット済みアイコンをそのまま使う
+        print("Japanese font not found: skipping icon generation")
+        # 💡 マニフェストと文字列だけは生成する
+        for folder, name, package, char, accent, permissions in APPS:
+            write_manifest(folder, name, package, permissions)
+        return
     for folder, name, package, char, accent, permissions in APPS:
         base = os.path.join(ROOT, "apps", folder)
         for density, size in SIZES.items():
             out_dir = os.path.join(base, "res", f"mipmap-{density}")
             os.makedirs(out_dir, exist_ok=True)
             make_icon(os.path.join(out_dir, "ic_launcher.png"), char, accent, size)
+        write_manifest(folder, name, package, permissions)
+        print("generated", folder)
+
+
+def write_manifest(folder, name, package, permissions):
+        base = os.path.join(ROOT, "apps", folder)
         values = os.path.join(base, "res", "values")
         os.makedirs(values, exist_ok=True)
         with open(os.path.join(values, "strings.xml"), "w", encoding="utf-8") as f:
@@ -97,7 +116,6 @@ def main():
 '''
         with open(os.path.join(base, "AndroidManifest.xml"), "w", encoding="utf-8") as f:
             f.write(manifest)
-        print("generated", folder)
 
 
 if __name__ == "__main__":
