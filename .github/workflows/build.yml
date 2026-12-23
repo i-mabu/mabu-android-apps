@@ -41,4 +41,4 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" dist/*.apk \
             --title "$GITHUB_REF_NAME" \
-            --notes "オフラインで動くAndroidアプリ11本のAPKです。インストール時に「提供元不明のアプリ」の許可が必要な場合があります。"
+            --notes "オフラインで動くAndroidアプリのAPKです。インストール時に「提供元不明のアプリ」の許可が必要な場合があります。"
