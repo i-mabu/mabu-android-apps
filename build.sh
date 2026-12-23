@@ -46,6 +46,11 @@ javac -encoding UTF-8 -d build/test-classes \
   apps/habit/src/jp/mabu/habit/HabitLogic.java \
   apps/lottery/src/jp/mabu/lottery/LotteryLogic.java \
   apps/text/src/jp/mabu/text/TextLogic.java \
+  apps/health/src/jp/mabu/health/HealthLogic.java \
+  apps/flashcard/src/jp/mabu/flashcard/FlashcardLogic.java \
+  apps/palette/src/jp/mabu/palette/PaletteLogic.java \
+  apps/disaster/src/jp/mabu/disaster/DisasterLogic.java \
+  apps/countdown/src/jp/mabu/countdown/CountdownLogic.java \
   tests/TestMain.java
 java -cp build/test-classes TestMain
 
@@ -79,12 +84,15 @@ declare -A OUTPUTS=(
   [memo]=mabu-memo.apk [devtools]=mabu-devtools.apk [focus]=mabu-focus.apk
   [sensors]=mabu-sensors.apk [calc]=mabu-calc.apk [money]=mabu-money.apk
   [habit]=mabu-habit.apk [lottery]=mabu-lottery.apk [sound]=mabu-sound.apk
-  [image]=mabu-image.apk [text]=mabu-text.apk
+  [image]=mabu-image.apk [text]=mabu-text.apk [health]=mabu-health.apk
+  [flashcard]=mabu-flashcard.apk [counter]=mabu-counter.apk
+  [palette]=mabu-palette.apk [disaster]=mabu-disaster.apk
+  [countdown]=mabu-countdown.apk
 )
 if [ "$#" -gt 0 ]; then
   TARGETS=("$@")
 else
-  TARGETS=(memo devtools focus sensors calc money habit lottery sound image text)
+  TARGETS=(memo devtools focus sensors calc money habit lottery sound image text health flashcard counter palette disaster countdown)
 fi
 for app in "${TARGETS[@]}"; do
   build_app "$app" "${OUTPUTS[$app]}"

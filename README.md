@@ -5,7 +5,7 @@
 
 ![アイコン一覧](docs/icons.png)
 
-オフラインで動く、軽い便利アプリ11本です。広告なし・アカウントなし・通信なし。
+オフラインで動く、軽い便利アプリ17本です。広告なし・アカウントなし・通信なし。
 データは端末の中だけに保存されます。Android 8.0（API 26）以上。
 
 APKは [Releases](https://github.com/i-mabu/mabu-android-apps/releases) からダウンロードできます。
@@ -25,6 +25,12 @@ APKは [Releases](https://github.com/i-mabu/mabu-android-apps/releases) から�
 | `mabu-sound.apk` | まぶサウンド | メトロノーム（タップでBPM測定・拍子切替）、基準音（A4=440Hz）、環境ノイズ（ホワイト/ピンク/ブラウン/雨っぽい・スリープタイマー） |
 | `mabu-image.apk` | まぶ画像 | 画像の回転・反転、モノクロ/セピア/色反転/明るさ/鮮やかさ、横幅指定の縮小、JPEG品質指定、ギャラリー保存・共有 |
 | `mabu-text.apk` | まぶ文章整形 | ひらがな⇔カタカナ、全角⇔半角、重複行削除、行の並び替え、空白整理、番号リスト化、Discord引用・コードブロック・スポイラー、置換 |
+| `mabu-health.apk` | まぶ健康 | 水分記録（目標と進み具合）、BMI計算、睡眠サイクル（90分周期の就寝・起床候補） |
+| `mabu-flashcard.apk` | まぶ単語帳 | めくって覚えるカード、シャッフル、覚えた管理、まとめて追加、英単語サンプル |
+| `mabu-counter.apk` | まぶカウンター | 複数カウンター、大きな±ボタン、刻み幅切替、合計表示 |
+| `mabu-palette.apk` | まぶ色見本 | 基準色からの配色生成（類似色・補色・三色・同系色）、WCAGコントラスト確認、お気に入り |
+| `mabu-disaster.apk` | まぶ防災 | 緊急メモ、持ち出しチェック、地震エネルギー計算、SOSモールス（振動・画面点滅） |
+| `mabu-countdown.apk` | まぶカウントダウン | 予定・誕生日までの日数、毎年繰り返し対応、近い順に表示 |
 
 ## インストール
 
@@ -62,6 +68,8 @@ Gradleを使わず、Android SDK の道具（aapt2 / javac / d8 / zipalign / apk
 | まぶ集中タイマー | 通知・振動 | 終了のお知らせ |
 | まぶセンサー | ライト・振動 | 懐中電灯とSOS点滅 |
 | まぶ抽選 | 振動 | 結果が出たときの合図 |
+| まぶカウンター | 振動 | 数えたときの合図 |
+| まぶ防災 | 振動 | SOSモールス信号 |
 | まぶサウンド | スリープ抑止 | 再生中に止まらないように |
 | まぶ画像 | ストレージ書き込み（Android 9以下） | ギャラリーへの保存 |
 
@@ -80,6 +88,12 @@ apps/lottery/    まぶ抽選
 apps/sound/      まぶサウンド
 apps/image/      まぶ画像
 apps/text/       まぶ文章整形
+apps/health/     まぶ健康
+apps/flashcard/  まぶ単語帳
+apps/counter/    まぶカウンター
+apps/palette/    まぶ色見本
+apps/disaster/   まぶ防災
+apps/countdown/  まぶカウントダウン
 tests/           ロジックテスト
 tools/           アイコン・マニフェスト生成
 dist/            ビルド済みAPK

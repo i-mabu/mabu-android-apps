@@ -31,6 +31,14 @@ APPS = [
     ("image", "まぶ画像", "jp.mabu.image", "画", (232, 121, 249),
      ["android.permission.WRITE_EXTERNAL_STORAGE|28"]),
     ("text", "まぶ文章整形", "jp.mabu.text", "文", (163, 230, 53), []),
+    ("health", "まぶ健康", "jp.mabu.health", "健", (52, 211, 153), []),
+    ("flashcard", "まぶ単語帳", "jp.mabu.flashcard", "単", (129, 140, 248), []),
+    ("counter", "まぶカウンター", "jp.mabu.counter", "数", (251, 113, 133),
+     ["android.permission.VIBRATE"]),
+    ("palette", "まぶ色見本", "jp.mabu.palette", "色", (192, 132, 252), []),
+    ("disaster", "まぶ防災", "jp.mabu.disaster", "防", (248, 113, 113),
+     ["android.permission.VIBRATE"]),
+    ("countdown", "まぶカウントダウン", "jp.mabu.countdown", "日", (45, 212, 191), []),
 ]
 
 SIZES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
@@ -92,8 +100,8 @@ def write_manifest(folder, name, package, permissions):
         manifest = f'''<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="{package}"
-    android:versionCode="1"
-    android:versionName="1.0.0">
+    android:versionCode="2"
+    android:versionName="1.1.0">
 {perms}
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <application

@@ -4,7 +4,14 @@ import jp.mabu.habit.HabitLogic;
 import jp.mabu.lottery.LotteryLogic;
 import jp.mabu.memo.MemoLogic;
 import jp.mabu.money.MoneyLogic;
+import jp.mabu.countdown.CountdownLogic;
+import jp.mabu.disaster.DisasterLogic;
+import jp.mabu.flashcard.FlashcardLogic;
+import jp.mabu.health.HealthLogic;
+import jp.mabu.palette.PaletteLogic;
 import jp.mabu.text.TextLogic;
+
+import java.time.LocalTime;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -105,6 +112,39 @@ public class TestMain {
         check("sort lines", TextLogic.sortLines("b\na", false).equals("a\nb"));
         check("discord quote", TextLogic.discordQuote("a\nb").equals("> a\n> b"));
         check("numbered", TextLogic.numberedList("a\nb").equals("1. a\n2. b"));
+
+        // 💡 健康
+        check("bmi", HealthLogic.bmi(170, 65).contains("22.5"));
+        check("bedtimes", HealthLogic.bedtimesForWake(LocalTime.of(7, 0))
+                .contains("23:15"));
+        check("wake times", HealthLogic.wakeTimesFromNow(LocalTime.of(23, 0))
+                .contains("03:45"));
+
+        // 💡 単語帳
+        check("parse cards",
+                FlashcardLogic.parseCards("apple,りんご\ncat、ねこ").size() == 2);
+
+        // 💡 色見本
+        check("contrast black white",
+                Math.abs(PaletteLogic.contrastRatio("#000000", "#FFFFFF") - 21) < 0.1);
+        check("harmony count",
+                PaletteLogic.harmony("#7C6CF0", "triadic").length == 5);
+        check("hex roundtrip",
+                PaletteLogic.toHex(PaletteLogic.parseHex("#7c6cf0")).equals("#7C6CF0"));
+
+        // 💡 防災
+        check("morse sos", DisasterLogic.toMorse("SOS").equals("... --- ..."));
+        check("energy ratio",
+                DisasterLogic.magnitudeComparison(5, 6).contains("31.6"));
+        check("energy", DisasterLogic.earthquakeEnergy(7).contains("ジュール"));
+
+        // 💡 カウントダウン
+        check("next yearly",
+                CountdownLogic.nextYearly(LocalDate.of(2000, 1, 1),
+                        LocalDate.of(2026, 12, 24)).equals(LocalDate.of(2027, 1, 1)));
+        check("describe tomorrow",
+                CountdownLogic.describe(LocalDate.of(2026, 12, 25),
+                        LocalDate.of(2026, 12, 24)).equals("明日です"));
 
         System.out.println("ALL " + passed + " TESTS PASSED");
     }
