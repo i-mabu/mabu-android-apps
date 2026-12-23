@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# 📌 Gradleを使わず Android SDK の道具だけで全APKをビルドする
+set -euo pipefail
+cd "$(dirname "$0")"
+
+SDK="${ANDROID_SDK:-${ANDROID_HOME:-$HOME/workspace/android-sdk}}"
+if [ -z "${JAVA_HOME:-}" ] && [ -d "$SDK/jdk-17.0.21.1+2" ]; then
+  export JAVA_HOME="$SDK/jdk-17.0.21.1+2"
+fi
+if [ -n "${JAVA_HOME:-}" ]; then
+  export PATH="$JAVA_HOME/bin:$PATH"
+fi
+BT="$SDK/build-tools/34.0.0"
+if [ ! -d "$BT" ]; then
+  BT="$(ls -d "$SDK"/build-tools/*/ | sort -V | tail -1)"
+fi
+ANDROID_JAR="$SDK/platforms/android-34/android.jar"
+if [ ! -f "$ANDROID_JAR" ]; then
+  ANDROID_JAR="$(ls "$SDK"/platforms/*/android.jar | sort -V | tail -1)"
+fi
+KEYSTORE="signing/debug.keystore"
+
+mkdir -p dist signing build
+python3 tools/make_assets.py
+
+# 🔐 署名鍵が無ければ作る（デバッグ署名・上書き更新用に固定）
+if [ ! -f "$KEYSTORE" ]; then
+  keytool -genkeypair -keystore "$KEYSTORE" -storepass android -keypass android \
+    -alias mabu-debug -keyalg RSA -keysize 2048 -validity 10000 \
+    -dname "CN=Mabu Debug, O=Mabu, C=JP" >/dev/null
+fi
+
+# 🧪 純粋ロジックのテスト
+echo "== logic tests =="
+rm -rf build/test-classes && mkdir -p build/test-classes
+javac -encoding UTF-8 -d build/test-classes \
+  apps/devtools/src/jp/mabu/devtools/DevLogic.java \
+  apps/calc/src/jp/mabu/calc/CalcLogic.java \
+  apps/memo/src/jp/mabu/memo/MemoLogic.java \
+  apps/money/src/jp/mabu/money/MoneyLogic.java \
+  apps/habit/src/jp/mabu/habit/HabitLogic.java \
+  apps/lottery/src/jp/mabu/lottery/LotteryLogic.java \
+  apps/text/src/jp/mabu/text/TextLogic.java \
+  tests/TestMain.java
+java -cp build/test-classes TestMain
+
+build_app() {
+  local app="$1" out="$2"
+  echo "== $app =="
+  local work="build/$app"
+  rm -rf "$work" && mkdir -p "$work/classes" "$work/dex" "$work/gen"
+  "$BT/aapt2" compile --dir "apps/$app/res" -o "$work/res.zip"
+  "$BT/aapt2" link -o "$work/unsigned.apk" -I "$ANDROID_JAR" \
+    --manifest "apps/$app/AndroidManifest.xml" "$work/res.zip" \
+    --java "$work/gen" --min-sdk-version 26 --target-sdk-version 34
+  # shellcheck disable=SC2046
+  javac -encoding UTF-8 -source 11 -target 11 -classpath "$ANDROID_JAR" \
+    -d "$work/classes" \
+    $(find common/src "apps/$app/src" "$work/gen" -name '*.java')
+  # shellcheck disable=SC2046
+  "$BT/d8" --lib "$ANDROID_JAR" --min-api 26 --output "$work/dex" \
+    $(find "$work/classes" -name '*.class')
+  (cd "$work/dex" && zip -q "../unsigned.apk" classes.dex)
+  "$BT/zipalign" -f 4 "$work/unsigned.apk" "$work/aligned.apk"
+  "$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android \
+    --key-pass pass:android --out "dist/$out" "$work/aligned.apk"
+  "$BT/apksigner" verify "dist/$out"
+  "$BT/aapt2" dump badging "dist/$out" | grep -E "^(package|sdkVersion|targetSdkVersion|application-label:)"
+  sha256sum "dist/$out"
+}
+
+# 💡 引数でアプリ名を指定すると、その分だけビルドする
+declare -A OUTPUTS=(
+  [memo]=mabu-memo.apk [devtools]=mabu-devtools.apk [focus]=mabu-focus.apk
+  [sensors]=mabu-sensors.apk [calc]=mabu-calc.apk [money]=mabu-money.apk
+  [habit]=mabu-habit.apk [lottery]=mabu-lottery.apk [sound]=mabu-sound.apk
+  [image]=mabu-image.apk [text]=mabu-text.apk
+)
+if [ "$#" -gt 0 ]; then
+  TARGETS=("$@")
+else
+  TARGETS=(memo devtools focus sensors calc money habit lottery sound image text)
+fi
+for app in "${TARGETS[@]}"; do
+  build_app "$app" "${OUTPUTS[$app]}"
+done
+echo "ALL BUILT"
+ls -lh dist/

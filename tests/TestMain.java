@@ -1,0 +1,111 @@
+import jp.mabu.calc.CalcLogic;
+import jp.mabu.devtools.DevLogic;
+import jp.mabu.habit.HabitLogic;
+import jp.mabu.lottery.LotteryLogic;
+import jp.mabu.memo.MemoLogic;
+import jp.mabu.money.MoneyLogic;
+import jp.mabu.text.TextLogic;
+
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Random;
+
+// 🧪 純粋ロジックのテスト
+public class TestMain {
+    private static int passed = 0;
+
+    private static void check(String name, boolean condition) {
+        if (!condition) {
+            throw new AssertionError("FAILED: " + name);
+        }
+        passed++;
+        System.out.println("ok - " + name);
+    }
+
+    public static void main(String[] args) throws Exception {
+        // 💡 Snowflake（夜凪ギルドIDは2025年作成のはず）
+        String snow = DevLogic.snowflake("1548977830493163523");
+        check("snowflake has JST", snow.contains("日本時間"));
+        check("snowflake worker range", snow.contains("ワーカーID:"));
+
+        // 💡 Unix時刻
+        check("unix seconds", DevLogic.unixToDate("0").contains("1970-01-01 09:00:00"));
+        check("unix millis", DevLogic.unixToDate("0").contains("ミリ秒: 0"));
+
+        // 💡 JSON
+        check("json pretty", DevLogic.jsonPretty("{\"a\":[1,2],\"b\":\"x,y\"}")
+                .contains("\"a\": [\n"));
+        check("json string kept", DevLogic.jsonPretty("{\"b\":\"x,y\"}")
+                .contains("\"x,y\""));
+        check("json minify", DevLogic.jsonMinify("{ \"a\" : 1 }").equals("{\"a\":1}"));
+        check("json empty object", DevLogic.jsonPretty("{}").equals("{}"));
+
+        // 💡 Base64・URL
+        check("base64 roundtrip",
+                DevLogic.base64Decode(DevLogic.base64Encode("まぶ")).equals("まぶ"));
+        check("url roundtrip",
+                DevLogic.urlDecode(DevLogic.urlEncode("a b&c")).equals("a b&c"));
+
+        // 💡 ハッシュ・パスワード・色・文字数
+        check("sha256 empty", DevLogic.hash("SHA-256", "")
+                .startsWith("e3b0c44298fc1c149afbf4c8996fb924"));
+        check("password length", DevLogic.password(20, true).length() == 20);
+        check("color hex", DevLogic.colorInfo("#5eead4").contains("#5EEAD4"));
+        check("color short", DevLogic.colorInfo("#fff").contains("rgb(255, 255, 255)"));
+        check("text stats", DevLogic.textStats("あいう").contains("文字数: 3"));
+
+        // 💡 計算
+        check("tax included", CalcLogic.taxIncluded(1000, 0.10).contains("1,100円"));
+        check("tax excluded", CalcLogic.taxExcluded(1100, 0.10).contains("1,000円"));
+        check("split round", CalcLogic.split(10000, 3, true).contains("3,400円"));
+        check("split exact", CalcLogic.split(9000, 3, false).contains("3,000円"));
+        check("discount", CalcLogic.discount(2000, 30).contains("1,400円"));
+        check("convert km", CalcLogic.convert(0, 1.5).startsWith("1,500"));
+        check("convert temp", CalcLogic.convert(4, 100).startsWith("212"));
+        check("days", CalcLogic.daysBetween("2026-12-24", "2027-01-01")
+                .contains("8 日"));
+
+        // 💡 メモ
+        int[] progress = MemoLogic.checklistProgress("☐ a\n☑ b\nメモ");
+        check("checklist progress", progress[0] == 1 && progress[1] == 2);
+        check("toggle line", MemoLogic.toggleLine("☐ a", 0).equals("☑ a"));
+        check("preview", MemoLogic.preview("あ".repeat(10), 3).equals("あああ…"));
+
+        // 💡 お小遣い帳
+        check("csv escape", MoneyLogic.csvRow("2026-12-24", "食費", -500, "a,b")
+                .equals("2026-12-24,食費,-500,\"a,b\""));
+        check("daily budget", MoneyLogic.dailyBudget(3100, 22, 31)
+                .contains("あと 10 日"));
+
+        // 💡 習慣
+        LocalDate today = LocalDate.of(2026, 12, 24);
+        java.util.Set<String> done = new HashSet<>(Arrays.asList(
+                "2026-12-24", "2026-12-23", "2026-12-22", "2026-12-20"));
+        check("habit streak", HabitLogic.streak(done, today) == 3);
+        check("habit last7", HabitLogic.last7Days(done, today) == 4);
+        check("habit dots", HabitLogic.weekDots(done, today).endsWith("●"));
+
+        // 💡 抽選
+        List<String> names = LotteryLogic.parseNames("あ\nい、う,え");
+        check("parse names", names.size() == 4);
+        List<List<String>> teams = LotteryLogic.teams(names, 2, new Random(42));
+        check("teams balanced",
+                teams.get(0).size() == 2 && teams.get(1).size() == 2);
+        check("shuffle keeps all",
+                LotteryLogic.shuffled(names, new Random(1)).size() == 4);
+
+        // 💡 文章整形
+        check("katakana", TextLogic.toKatakana("まぶ").equals("マブ"));
+        check("hiragana", TextLogic.toHiragana("マブ").equals("まぶ"));
+        check("half width", TextLogic.toHalfWidth("ＡＢＣ１２３").equals("ABC123"));
+        check("full width", TextLogic.toFullWidth("ABC").equals("ＡＢＣ"));
+        check("dedupe", TextLogic.dedupeLines("a\nb\na").equals("a\nb"));
+        check("sort lines", TextLogic.sortLines("b\na", false).equals("a\nb"));
+        check("discord quote", TextLogic.discordQuote("a\nb").equals("> a\n> b"));
+        check("numbered", TextLogic.numberedList("a\nb").equals("1. a\n2. b"));
+
+        System.out.println("ALL " + passed + " TESTS PASSED");
+    }
+}

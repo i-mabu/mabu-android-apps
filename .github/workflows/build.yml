@@ -1,0 +1,40 @@
+name: Build APKs
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-34" "build-tools;34.0.0" >/dev/null
+      - name: Build all APKs
+        run: ./build.sh
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mabu-android-apps
+          path: dist/*.apk
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.apk \
+            --title "$GITHUB_REF_NAME" \
+            --notes "オフラインで動くAndroidアプリ11本のAPKです。インストール時に「提供元不明のアプリ」の許可が必要な場合があります。"
