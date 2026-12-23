@@ -7,7 +7,11 @@ import jp.mabu.money.MoneyLogic;
 import jp.mabu.countdown.CountdownLogic;
 import jp.mabu.disaster.DisasterLogic;
 import jp.mabu.flashcard.FlashcardLogic;
+import jp.mabu.cooking.CookingLogic;
 import jp.mabu.health.HealthLogic;
+import jp.mabu.probability.ProbabilityLogic;
+import jp.mabu.reading.ReadingLogic;
+import jp.mabu.train.TrainLogic;
 import jp.mabu.palette.PaletteLogic;
 import jp.mabu.text.TextLogic;
 
@@ -145,6 +149,20 @@ public class TestMain {
         check("describe tomorrow",
                 CountdownLogic.describe(LocalDate.of(2026, 12, 25),
                         LocalDate.of(2026, 12, 24)).equals("明日です"));
+
+        // 💡 読書・料理
+        check("reading progress", ReadingLogic.progressPercent(50, 200) == 25);
+        check("spoon ml", CookingLogic.spoonToMl(2, 1, 1).contains("235"));
+        check("ingredient", CookingLogic.ingredientGrams("砂糖", 2).contains("18"));
+        check("scale", CookingLogic.scaleRecipe(2, 4).contains("2.00"));
+
+        // 💡 電車・確率
+        check("next train", TrainLogic.nextDepartures(
+                TrainLogic.parseTimes("07:12, 07:31, 07:52"),
+                LocalTime.of(7, 20)).contains("07:31"));
+        check("gacha 3pct 100",
+                Math.abs(ProbabilityLogic.atLeastOnce(3, 100) - 95.24) < 0.1);
+        check("draws for 90", ProbabilityLogic.drawsFor(3, 90) == 76);
 
         System.out.println("ALL " + passed + " TESTS PASSED");
     }

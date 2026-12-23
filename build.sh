@@ -51,6 +51,10 @@ javac -encoding UTF-8 -d build/test-classes \
   apps/palette/src/jp/mabu/palette/PaletteLogic.java \
   apps/disaster/src/jp/mabu/disaster/DisasterLogic.java \
   apps/countdown/src/jp/mabu/countdown/CountdownLogic.java \
+  apps/reading/src/jp/mabu/reading/ReadingLogic.java \
+  apps/cooking/src/jp/mabu/cooking/CookingLogic.java \
+  apps/train/src/jp/mabu/train/TrainLogic.java \
+  apps/probability/src/jp/mabu/probability/ProbabilityLogic.java \
   tests/TestMain.java
 java -cp build/test-classes TestMain
 
@@ -87,12 +91,15 @@ declare -A OUTPUTS=(
   [image]=mabu-image.apk [text]=mabu-text.apk [health]=mabu-health.apk
   [flashcard]=mabu-flashcard.apk [counter]=mabu-counter.apk
   [palette]=mabu-palette.apk [disaster]=mabu-disaster.apk
-  [countdown]=mabu-countdown.apk
+  [countdown]=mabu-countdown.apk [reading]=mabu-reading.apk
+  [cooking]=mabu-cooking.apk [diary]=mabu-diary.apk
+  [recorder]=mabu-recorder.apk [train]=mabu-train.apk
+  [probability]=mabu-probability.apk
 )
 if [ "$#" -gt 0 ]; then
   TARGETS=("$@")
 else
-  TARGETS=(memo devtools focus sensors calc money habit lottery sound image text health flashcard counter palette disaster countdown)
+  TARGETS=(memo devtools focus sensors calc money habit lottery sound image text health flashcard counter palette disaster countdown reading cooking diary recorder train probability)
 fi
 for app in "${TARGETS[@]}"; do
   build_app "$app" "${OUTPUTS[$app]}"

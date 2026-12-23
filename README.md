@@ -5,7 +5,7 @@
 
 ![アイコン一覧](docs/icons.png)
 
-オフラインで動く、軽い便利アプリ17本です。広告なし・アカウントなし・通信なし。
+オフラインで動く、軽い便利アプリ23本です。広告なし・アカウントなし・通信なし。
 データは端末の中だけに保存されます。Android 8.0（API 26）以上。
 
 APKは [Releases](https://github.com/i-mabu/mabu-android-apps/releases) からダウンロードできます。
@@ -31,6 +31,12 @@ APKは [Releases](https://github.com/i-mabu/mabu-android-apps/releases) から�
 | `mabu-palette.apk` | まぶ色見本 | 基準色からの配色生成（類似色・補色・三色・同系色）、WCAGコントラスト確認、お気に入り |
 | `mabu-disaster.apk` | まぶ防災 | 緊急メモ、持ち出しチェック、地震エネルギー計算、SOSモールス（振動・画面点滅） |
 | `mabu-countdown.apk` | まぶカウントダウン | 予定・誕生日までの日数、毎年繰り返し対応、近い順に表示 |
+| `mabu-reading.apk` | まぶ読書 | 本の記録（読みたい・読書中・読了）、ページ進捗、★評価、メモ |
+| `mabu-cooking.apk` | まぶ料理換算 | 大さじ・小さじ・カップ⇄ml、材料の重さ、人数倍率、オーブン温度 |
+| `mabu-diary.apk` | まぶ日記 | 気分と一緒に日記、検索、連続記録、文字数 |
+| `mabu-recorder.apk` | まぶ録音 | ボイスメモの録音・再生・共有・削除 |
+| `mabu-train.apk` | まぶ電車メモ | よく乗る電車の時刻を登録し、次発までの分を表示（30秒ごと更新） |
+| `mabu-probability.apk` | まぶ確率 | ガチャ排出率と回数から当たる確率、期待値、90%/99%に必要な回数、連続の確率 |
 
 ## インストール
 
@@ -70,6 +76,7 @@ Gradleを使わず、Android SDK の道具（aapt2 / javac / d8 / zipalign / apk
 | まぶ抽選 | 振動 | 結果が出たときの合図 |
 | まぶカウンター | 振動 | 数えたときの合図 |
 | まぶ防災 | 振動 | SOSモールス信号 |
+| まぶ録音 | マイク | ボイスメモの録音 |
 | まぶサウンド | スリープ抑止 | 再生中に止まらないように |
 | まぶ画像 | ストレージ書き込み（Android 9以下） | ギャラリーへの保存 |
 
@@ -94,6 +101,12 @@ apps/counter/    まぶカウンター
 apps/palette/    まぶ色見本
 apps/disaster/   まぶ防災
 apps/countdown/  まぶカウントダウン
+apps/reading/    まぶ読書
+apps/cooking/    まぶ料理換算
+apps/diary/      まぶ日記
+apps/recorder/   まぶ録音
+apps/train/      まぶ電車メモ
+apps/probability/ まぶ確率
 tests/           ロジックテスト
 tools/           アイコン・マニフェスト生成
 dist/            ビルド済みAPK
