@@ -5,7 +5,7 @@
 
 ![アイコン一覧](docs/icons.png)
 
-オフラインで動く、軽い便利アプリ23本です。広告なし・アカウントなし・通信なし。
+オフラインで動く、軽い便利アプリ29本です。広告なし・アカウントなし・通信なし。
 データは端末の中だけに保存されます。Android 8.0（API 26）以上。
 
 APKは [Releases](https://github.com/i-mabu/mabu-android-apps/releases) からダウンロードできます。
@@ -37,6 +37,12 @@ APKは [Releases](https://github.com/i-mabu/mabu-android-apps/releases) から�
 | `mabu-recorder.apk` | まぶ録音 | ボイスメモの録音・再生・共有・削除 |
 | `mabu-train.apk` | まぶ電車メモ | よく乗る電車の時刻を登録し、次発までの分を表示（30秒ごと更新） |
 | `mabu-probability.apk` | まぶ確率 | ガチャ排出率と回数から当たる確率、期待値、90%/99%に必要な回数、連続の確率 |
+| `mabu-worklog.apk` | まぶ作業ログ | 作業の開始・停止を記録し、今日の合計を作業ごとに集計 |
+| `mabu-moon.apk` | まぶ月齢 | 月齢・満ち欠けの図・輝面比、次の満月・新月まで、日付指定 |
+| `mabu-kanji.apk` | まぶ漢字クイズ | 難読漢字の読み方4択クイズ40問、スコアと最高連続正解 |
+| `mabu-typing.apk` | まぶタイピング | 英語のお題を打ってWPMと正確さを計測、最高記録 |
+| `mabu-reaction.apk` | まぶ反射神経 | 緑になったらタップ、反応速度と平均・自己ベスト |
+| `mabu-reversi.apk` | まぶリバーシ | CPU対戦リバーシ（あなたは黒、置ける場所表示、パス対応） |
 
 ## インストール
 
@@ -77,6 +83,7 @@ Gradleを使わず、Android SDK の道具（aapt2 / javac / d8 / zipalign / apk
 | まぶカウンター | 振動 | 数えたときの合図 |
 | まぶ防災 | 振動 | SOSモールス信号 |
 | まぶ録音 | マイク | ボイスメモの録音 |
+| まぶ反射神経 | 振動 | 結果が出たときの合図 |
 | まぶサウンド | スリープ抑止 | 再生中に止まらないように |
 | まぶ画像 | ストレージ書き込み（Android 9以下） | ギャラリーへの保存 |
 
@@ -107,6 +114,12 @@ apps/diary/      まぶ日記
 apps/recorder/   まぶ録音
 apps/train/      まぶ電車メモ
 apps/probability/ まぶ確率
+apps/worklog/    まぶ作業ログ
+apps/moon/       まぶ月齢
+apps/kanji/      まぶ漢字クイズ
+apps/typing/     まぶタイピング
+apps/reaction/   まぶ反射神経
+apps/reversi/    まぶリバーシ
 tests/           ロジックテスト
 tools/           アイコン・マニフェスト生成
 dist/            ビルド済みAPK

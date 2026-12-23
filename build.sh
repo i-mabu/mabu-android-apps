@@ -55,6 +55,9 @@ javac -encoding UTF-8 -d build/test-classes \
   apps/cooking/src/jp/mabu/cooking/CookingLogic.java \
   apps/train/src/jp/mabu/train/TrainLogic.java \
   apps/probability/src/jp/mabu/probability/ProbabilityLogic.java \
+  apps/worklog/src/jp/mabu/worklog/WorklogLogic.java \
+  apps/moon/src/jp/mabu/moon/MoonLogic.java \
+  apps/reversi/src/jp/mabu/reversi/ReversiLogic.java \
   tests/TestMain.java
 java -cp build/test-classes TestMain
 
@@ -94,12 +97,14 @@ declare -A OUTPUTS=(
   [countdown]=mabu-countdown.apk [reading]=mabu-reading.apk
   [cooking]=mabu-cooking.apk [diary]=mabu-diary.apk
   [recorder]=mabu-recorder.apk [train]=mabu-train.apk
-  [probability]=mabu-probability.apk
+  [probability]=mabu-probability.apk [worklog]=mabu-worklog.apk
+  [moon]=mabu-moon.apk [kanji]=mabu-kanji.apk [typing]=mabu-typing.apk
+  [reaction]=mabu-reaction.apk [reversi]=mabu-reversi.apk
 )
 if [ "$#" -gt 0 ]; then
   TARGETS=("$@")
 else
-  TARGETS=(memo devtools focus sensors calc money habit lottery sound image text health flashcard counter palette disaster countdown reading cooking diary recorder train probability)
+  TARGETS=(memo devtools focus sensors calc money habit lottery sound image text health flashcard counter palette disaster countdown reading cooking diary recorder train probability worklog moon kanji typing reaction reversi)
 fi
 for app in "${TARGETS[@]}"; do
   build_app "$app" "${OUTPUTS[$app]}"

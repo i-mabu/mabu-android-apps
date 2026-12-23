@@ -9,6 +9,9 @@ import jp.mabu.disaster.DisasterLogic;
 import jp.mabu.flashcard.FlashcardLogic;
 import jp.mabu.cooking.CookingLogic;
 import jp.mabu.health.HealthLogic;
+import jp.mabu.moon.MoonLogic;
+import jp.mabu.reversi.ReversiLogic;
+import jp.mabu.worklog.WorklogLogic;
 import jp.mabu.probability.ProbabilityLogic;
 import jp.mabu.reading.ReadingLogic;
 import jp.mabu.train.TrainLogic;
@@ -163,6 +166,16 @@ public class TestMain {
         check("gacha 3pct 100",
                 Math.abs(ProbabilityLogic.atLeastOnce(3, 100) - 95.24) < 0.1);
         check("draws for 90", ProbabilityLogic.drawsFor(3, 90) == 76);
+
+        // 💡 作業ログ・月齢・リバーシ
+        check("duration", WorklogLogic.formatDuration(3661000).contains("1時間01分"));
+        check("moon new", MoonLogic.moonAge(LocalDate.of(2000, 1, 6)) < 0.01);
+        check("moon full illumination",
+                MoonLogic.illumination(14.77) > 99);
+        int[][] board = ReversiLogic.newBoard();
+        check("reversi legal", ReversiLogic.legalMoves(board, ReversiLogic.BLACK).size() == 4);
+        ReversiLogic.place(board, 2, 3, ReversiLogic.BLACK);
+        check("reversi flip", ReversiLogic.count(board, ReversiLogic.BLACK) == 4);
 
         System.out.println("ALL " + passed + " TESTS PASSED");
     }

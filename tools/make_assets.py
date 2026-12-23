@@ -46,6 +46,13 @@ APPS = [
      ["android.permission.RECORD_AUDIO"]),
     ("train", "まぶ電車メモ", "jp.mabu.train", "駅", (14, 165, 233), []),
     ("probability", "まぶ確率", "jp.mabu.probability", "確", (139, 92, 246), []),
+    ("worklog", "まぶ作業ログ", "jp.mabu.worklog", "作", (5, 150, 105), []),
+    ("moon", "まぶ月齢", "jp.mabu.moon", "月", (148, 163, 184), []),
+    ("kanji", "まぶ漢字クイズ", "jp.mabu.kanji", "漢", (153, 27, 27), []),
+    ("typing", "まぶタイピング", "jp.mabu.typing", "打", (6, 182, 212), []),
+    ("reaction", "まぶ反射神経", "jp.mabu.reaction", "反", (251, 113, 133),
+     ["android.permission.VIBRATE"]),
+    ("reversi", "まぶリバーシ", "jp.mabu.reversi", "盤", (22, 163, 74), []),
 ]
 
 SIZES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
@@ -107,8 +114,8 @@ def write_manifest(folder, name, package, permissions):
         manifest = f'''<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="{package}"
-    android:versionCode="3"
-    android:versionName="1.2.0">
+    android:versionCode="4"
+    android:versionName="1.3.0">
 {perms}
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <application
