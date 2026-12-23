@@ -21,7 +21,12 @@ fi
 KEYSTORE="signing/debug.keystore"
 
 mkdir -p dist signing build
-python3 tools/make_assets.py
+# 💡 Pillowが無い環境では、コミット済みのアイコン・マニフェストをそのまま使う
+if python3 -c "import PIL" 2>/dev/null; then
+  python3 tools/make_assets.py
+else
+  echo "Pillow not found: using committed icons and manifests"
+fi
 
 # 🔐 署名鍵が無ければ作る（デバッグ署名・上書き更新用に固定）
 if [ ! -f "$KEYSTORE" ]; then
