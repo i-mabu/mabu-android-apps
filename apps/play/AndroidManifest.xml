@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="jp.mabu.play"
-    android:versionCode="5"
-    android:versionName="1.4.0">
+    android:versionCode="6"
+    android:versionName="1.5.0">
     <uses-permission android:name="android.permission.VIBRATE" />
     <application
         android:label="@string/app_name"
@@ -46,6 +46,26 @@
         <activity
             android:name=".moon.MainActivity"
             android:label="まぶ月齢"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
+            android:name=".sudoku.MainActivity"
+            android:label="まぶ数独"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
+            android:name=".minesweeper.MainActivity"
+            android:label="まぶマインスイーパー"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
+            android:name=".shiritori.MainActivity"
+            android:label="まぶしりとり"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
+            android:name=".constellation.MainActivity"
+            android:label="まぶ星座"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
     </application>

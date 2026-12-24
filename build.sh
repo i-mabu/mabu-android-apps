@@ -59,6 +59,12 @@ javac -encoding UTF-8 -d build/test-classes \
   apps/worklog/src/jp/mabu/worklog/WorklogLogic.java \
   apps/moon/src/jp/mabu/moon/MoonLogic.java \
   apps/reversi/src/jp/mabu/reversi/ReversiLogic.java \
+  apps/sudoku/src/jp/mabu/sudoku/SudokuLogic.java \
+  apps/minesweeper/src/jp/mabu/minesweeper/MinesweeperLogic.java \
+  apps/loan/src/jp/mabu/loan/LoanLogic.java \
+  apps/barcode/src/jp/mabu/barcode/BarcodeLogic.java \
+  apps/morse/src/jp/mabu/morse/MorseLogic.java \
+  apps/constellation/src/jp/mabu/constellation/ConstellationLogic.java \
   tests/TestMain.java
 java -cp build/test-classes TestMain
 
@@ -103,11 +109,15 @@ declare -A OUTPUTS=(
   [reaction]=mabu-reaction.apk [reversi]=mabu-reversi.apk
   [daily]=mabu-daily.apk [tools]=mabu-tools.apk [body]=mabu-body.apk
   [play]=mabu-play.apk [record]=mabu-record.apk
+  [sudoku]=mabu-sudoku.apk [minesweeper]=mabu-minesweeper.apk
+  [shiritori]=mabu-shiritori.apk [loan]=mabu-loan.apk
+  [barcode]=mabu-barcode.apk [morse]=mabu-morse.apk
+  [constellation]=mabu-constellation.apk
 )
 if [ "$#" -gt 0 ]; then
   TARGETS=("$@")
 else
-  TARGETS=(memo devtools focus sensors calc money habit lottery sound image text health flashcard counter palette disaster countdown reading cooking diary recorder train probability worklog moon kanji typing reaction reversi daily tools body play record)
+  TARGETS=(memo devtools focus sensors calc money habit lottery sound image text health flashcard counter palette disaster countdown reading cooking diary recorder train probability worklog moon kanji typing reaction reversi daily tools body play record sudoku minesweeper shiritori loan barcode morse constellation)
 fi
 for app in "${TARGETS[@]}"; do
   build_app "$app" "${OUTPUTS[$app]}"

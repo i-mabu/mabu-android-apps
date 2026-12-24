@@ -53,6 +53,14 @@ APPS = [
     ("reaction", "まぶ反射神経", "jp.mabu.reaction", "反", (251, 113, 133),
      ["android.permission.VIBRATE"]),
     ("reversi", "まぶリバーシ", "jp.mabu.reversi", "盤", (22, 163, 74), []),
+    ("sudoku", "まぶ数独", "jp.mabu.sudoku", "独", (99, 102, 241), []),
+    ("minesweeper", "まぶマインスイーパー", "jp.mabu.minesweeper", "雷", (239, 68, 68), []),
+    ("shiritori", "まぶしりとり", "jp.mabu.shiritori", "尻", (236, 72, 153), []),
+    ("loan", "まぶローン計算", "jp.mabu.loan", "貸", (14, 165, 233), []),
+    ("barcode", "まぶバーコード", "jp.mabu.barcode", "条", (20, 184, 166), []),
+    ("morse", "まぶモールス信号", "jp.mabu.morse", "符", (245, 158, 11),
+     ["android.permission.VIBRATE"]),
+    ("constellation", "まぶ星座", "jp.mabu.constellation", "星", (129, 140, 248), []),
 ]
 
 SIZES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
@@ -114,8 +122,8 @@ def write_manifest(folder, name, package, permissions):
         manifest = f'''<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="{package}"
-    android:versionCode="5"
-    android:versionName="1.4.0">
+    android:versionCode="6"
+    android:versionName="1.5.0">
 {perms}
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <application

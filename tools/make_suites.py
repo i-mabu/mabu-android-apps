@@ -14,17 +14,17 @@ SUITES = [
     ("daily", "まぶ日常", "暮", (245, 158, 11),
      ["memo", "money", "habit", "diary", "countdown", "reading"]),
     ("tools", "まぶ道具箱", "箱", (56, 189, 248),
-     ["devtools", "calc", "text", "palette", "cooking", "probability"]),
+     ["devtools", "calc", "text", "palette", "cooking", "probability", "loan", "barcode", "morse"]),
     ("body", "まぶ体と集中", "体", (52, 211, 153),
      ["focus", "health", "sound", "sensors", "reaction", "typing"]),
     ("play", "まぶ学びと遊び", "遊", (244, 114, 182),
-     ["flashcard", "kanji", "lottery", "counter", "reversi", "moon"]),
+     ["flashcard", "kanji", "lottery", "counter", "reversi", "moon", "sudoku", "minesweeper", "shiritori", "constellation"]),
     ("record", "まぶ記録と備え", "備", (248, 113, 113),
      ["image", "recorder", "disaster", "train", "worklog"]),
 ]
 
-VERSION_CODE = 5
-VERSION_NAME = "1.4.0"
+VERSION_CODE = 6
+VERSION_NAME = "1.5.0"
 
 
 def home_activity(suite, name, accent, members):

@@ -18,7 +18,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         LinearLayout root = Ui.setup(this, ACCENT);
         Ui.title(root, "まぶ学びと遊び",
-                "6本のアプリを1つにまとめました。使いたいものを選んでください。",
+                "10本のアプリを1つにまとめました。使いたいものを選んでください。",
                 ACCENT);
         LinearLayout card = Ui.card(root);
         Button flashcardButton = Ui.button(card, "まぶ単語帳", ACCENT, false);
@@ -51,5 +51,25 @@ public class MainActivity extends Activity {
         moonButton.setMinHeight(Ui.dp(this, 60));
         moonButton.setOnClickListener(v -> startActivity(
                 new Intent(this, jp.mabu.play.moon.MainActivity.class)));
+        Button sudokuButton = Ui.button(card, "まぶ数独", ACCENT, false);
+        sudokuButton.setTextSize(18);
+        sudokuButton.setMinHeight(Ui.dp(this, 60));
+        sudokuButton.setOnClickListener(v -> startActivity(
+                new Intent(this, jp.mabu.play.sudoku.MainActivity.class)));
+        Button minesweeperButton = Ui.button(card, "まぶマインスイーパー", ACCENT, false);
+        minesweeperButton.setTextSize(18);
+        minesweeperButton.setMinHeight(Ui.dp(this, 60));
+        minesweeperButton.setOnClickListener(v -> startActivity(
+                new Intent(this, jp.mabu.play.minesweeper.MainActivity.class)));
+        Button shiritoriButton = Ui.button(card, "まぶしりとり", ACCENT, false);
+        shiritoriButton.setTextSize(18);
+        shiritoriButton.setMinHeight(Ui.dp(this, 60));
+        shiritoriButton.setOnClickListener(v -> startActivity(
+                new Intent(this, jp.mabu.play.shiritori.MainActivity.class)));
+        Button constellationButton = Ui.button(card, "まぶ星座", ACCENT, false);
+        constellationButton.setTextSize(18);
+        constellationButton.setMinHeight(Ui.dp(this, 60));
+        constellationButton.setOnClickListener(v -> startActivity(
+                new Intent(this, jp.mabu.play.constellation.MainActivity.class)));
     }
 }

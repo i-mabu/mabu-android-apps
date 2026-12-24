@@ -18,7 +18,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         LinearLayout root = Ui.setup(this, ACCENT);
         Ui.title(root, "まぶ道具箱",
-                "6本のアプリを1つにまとめました。使いたいものを選んでください。",
+                "9本のアプリを1つにまとめました。使いたいものを選んでください。",
                 ACCENT);
         LinearLayout card = Ui.card(root);
         Button devtoolsButton = Ui.button(card, "まぶ開発ツール", ACCENT, false);
@@ -51,5 +51,20 @@ public class MainActivity extends Activity {
         probabilityButton.setMinHeight(Ui.dp(this, 60));
         probabilityButton.setOnClickListener(v -> startActivity(
                 new Intent(this, jp.mabu.tools.probability.MainActivity.class)));
+        Button loanButton = Ui.button(card, "まぶローン計算", ACCENT, false);
+        loanButton.setTextSize(18);
+        loanButton.setMinHeight(Ui.dp(this, 60));
+        loanButton.setOnClickListener(v -> startActivity(
+                new Intent(this, jp.mabu.tools.loan.MainActivity.class)));
+        Button barcodeButton = Ui.button(card, "まぶバーコード", ACCENT, false);
+        barcodeButton.setTextSize(18);
+        barcodeButton.setMinHeight(Ui.dp(this, 60));
+        barcodeButton.setOnClickListener(v -> startActivity(
+                new Intent(this, jp.mabu.tools.barcode.MainActivity.class)));
+        Button morseButton = Ui.button(card, "まぶモールス信号", ACCENT, false);
+        morseButton.setTextSize(18);
+        morseButton.setMinHeight(Ui.dp(this, 60));
+        morseButton.setOnClickListener(v -> startActivity(
+                new Intent(this, jp.mabu.tools.morse.MainActivity.class)));
     }
 }

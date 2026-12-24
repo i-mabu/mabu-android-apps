@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="jp.mabu.tools"
-    android:versionCode="5"
-    android:versionName="1.4.0">
-
+    android:versionCode="6"
+    android:versionName="1.5.0">
+    <uses-permission android:name="android.permission.VIBRATE" />
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
@@ -46,6 +46,21 @@
         <activity
             android:name=".probability.MainActivity"
             android:label="まぶ確率"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
+            android:name=".loan.MainActivity"
+            android:label="まぶローン計算"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
+            android:name=".barcode.MainActivity"
+            android:label="まぶバーコード"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
+            android:name=".morse.MainActivity"
+            android:label="まぶモールス信号"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
     </application>

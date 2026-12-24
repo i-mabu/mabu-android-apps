@@ -17,6 +17,12 @@ import jp.mabu.reading.ReadingLogic;
 import jp.mabu.train.TrainLogic;
 import jp.mabu.palette.PaletteLogic;
 import jp.mabu.text.TextLogic;
+import jp.mabu.sudoku.SudokuLogic;
+import jp.mabu.minesweeper.MinesweeperLogic;
+import jp.mabu.loan.LoanLogic;
+import jp.mabu.barcode.BarcodeLogic;
+import jp.mabu.morse.MorseLogic;
+import jp.mabu.constellation.ConstellationLogic;
 
 import java.time.LocalTime;
 
@@ -177,6 +183,36 @@ public class TestMain {
         ReversiLogic.place(board, 2, 3, ReversiLogic.BLACK);
         check("reversi flip", ReversiLogic.count(board, ReversiLogic.BLACK) == 4);
 
+        int[][] sudokuSolution = SudokuLogic.solution(new Random(1));
+        check("sudoku solution", SudokuLogic.isComplete(sudokuSolution));
+        int[][] sudokuPuzzle = SudokuLogic.puzzle(sudokuSolution, 40, new Random(2));
+        int blanks = 0;
+        for (int[] row : sudokuPuzzle) {
+            for (int value : row) {
+                if (value == 0) {
+                    blanks++;
+                }
+            }
+        }
+        check("sudoku blanks", blanks == 40);
+        boolean[][] mineBoard = MinesweeperLogic.placeMines(9, 10, 4, 4, new Random(3));
+        int mineCount = 0;
+        for (boolean[] row : mineBoard) {
+            for (boolean mine : row) {
+                if (mine) {
+                    mineCount++;
+                }
+            }
+        }
+        check("mines count", mineCount == 10 && !mineBoard[4][4]);
+        check("loan zero rate", Math.abs(LoanLogic.monthlyPayment(1200000, 0, 10) - 10000) < 0.01);
+        check("loan balance end", LoanLogic.balanceAfter(30000000, 1.5, 35, 35 * 12) < 1);
+        check("barcode valid", BarcodeLogic.isValid("MABU-2026") && !BarcodeLogic.isValid("まぶ"));
+        check("barcode check", BarcodeLogic.checkChar("CODE39") == 'W');
+        check("morse sos", MorseLogic.encode("SOS").equals("... --- ..."));
+        check("morse decode", MorseLogic.decode("... --- ...").equals("SOS"));
+        check("constellation", ConstellationLogic.sign(12, 24).equals("やぎ座")
+                && ConstellationLogic.sign(8, 1).equals("しし座"));
         System.out.println("ALL " + passed + " TESTS PASSED");
     }
 }
