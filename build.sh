@@ -18,7 +18,12 @@ ANDROID_JAR="$SDK/platforms/android-34/android.jar"
 if [ ! -f "$ANDROID_JAR" ]; then
   ANDROID_JAR="$(ls "$SDK"/platforms/*/android.jar | sort -V | tail -1)"
 fi
-KEYSTORE="signing/debug.keystore"
+# 🔐 署名鍵: 既定はデバッグ署名。正式鍵は環境変数で指定する（値はファイルに書かない）
+# 💡 RELEASE_KEYSTORE / RELEASE_KEYSTORE_PASS / RELEASE_KEY_ALIAS / RELEASE_KEY_PASS
+KEYSTORE="${RELEASE_KEYSTORE:-signing/debug.keystore}"
+KEYSTORE_PASS="${RELEASE_KEYSTORE_PASS:-android}"
+KEY_ALIAS="${RELEASE_KEY_ALIAS:-mabu-debug}"
+KEY_PASS="${RELEASE_KEY_PASS:-$KEYSTORE_PASS}"
 
 mkdir -p dist signing build
 # 💡 Pillowが無い環境では、コミット済みのアイコン・マニフェストをそのまま使う
@@ -31,9 +36,13 @@ fi
 
 # 🔐 署名鍵が無ければ作る（デバッグ署名・上書き更新用に固定）
 if [ ! -f "$KEYSTORE" ]; then
-  keytool -genkeypair -keystore "$KEYSTORE" -storepass android -keypass android \
-    -alias mabu-debug -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=Mabu Debug, O=Mabu, C=JP" >/dev/null
+  if [ "$KEYSTORE" = "signing/debug.keystore" ]; then
+    keytool -genkeypair -keystore "$KEYSTORE" -storepass android -keypass android \
+      -alias mabu-debug -keyalg RSA -keysize 2048 -validity 10000 \
+      -dname "CN=Mabu Debug, O=Mabu, C=JP" >/dev/null
+  else
+    echo "鍵ストアが見つかりません: $KEYSTORE" >&2; exit 1
+  fi
 fi
 
 # 🧪 純粋ロジックのテスト
@@ -86,8 +95,8 @@ build_app() {
     $(find "$work/classes" -name '*.class')
   (cd "$work/dex" && zip -q "../unsigned.apk" classes.dex)
   "$BT/zipalign" -f 4 "$work/unsigned.apk" "$work/aligned.apk"
-  "$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android \
-    --key-pass pass:android --out "dist/$out" "$work/aligned.apk"
+  "$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass "pass:$KEYSTORE_PASS" \
+    --key-pass "pass:$KEY_PASS" --ks-key-alias "$KEY_ALIAS" --out "dist/$out" "$work/aligned.apk"
   "$BT/apksigner" verify "dist/$out"
   "$BT/aapt2" dump badging "dist/$out" | grep -E "^(package|sdkVersion|targetSdkVersion|application-label:)"
   sha256sum "dist/$out"
