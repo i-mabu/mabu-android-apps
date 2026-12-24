@@ -24,6 +24,7 @@ mkdir -p dist signing build
 # 💡 Pillowが無い環境では、コミット済みのアイコン・マニフェストをそのまま使う
 if python3 -c "import PIL" 2>/dev/null; then
   python3 tools/make_assets.py
+  python3 tools/make_suites.py
 else
   echo "Pillow not found: using committed icons and manifests"
 fi
@@ -100,11 +101,13 @@ declare -A OUTPUTS=(
   [probability]=mabu-probability.apk [worklog]=mabu-worklog.apk
   [moon]=mabu-moon.apk [kanji]=mabu-kanji.apk [typing]=mabu-typing.apk
   [reaction]=mabu-reaction.apk [reversi]=mabu-reversi.apk
+  [daily]=mabu-daily.apk [tools]=mabu-tools.apk [body]=mabu-body.apk
+  [play]=mabu-play.apk [record]=mabu-record.apk
 )
 if [ "$#" -gt 0 ]; then
   TARGETS=("$@")
 else
-  TARGETS=(memo devtools focus sensors calc money habit lottery sound image text health flashcard counter palette disaster countdown reading cooking diary recorder train probability worklog moon kanji typing reaction reversi)
+  TARGETS=(memo devtools focus sensors calc money habit lottery sound image text health flashcard counter palette disaster countdown reading cooking diary recorder train probability worklog moon kanji typing reaction reversi daily tools body play record)
 fi
 for app in "${TARGETS[@]}"; do
   build_app "$app" "${OUTPUTS[$app]}"

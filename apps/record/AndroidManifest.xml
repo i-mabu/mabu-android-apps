@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="jp.mabu.record"
+    android:versionCode="5"
+    android:versionName="1.4.0">
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE|28" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="true"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".image.MainActivity"
+            android:label="まぶ画像"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
+            android:name=".recorder.MainActivity"
+            android:label="まぶ録音"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
+            android:name=".disaster.MainActivity"
+            android:label="まぶ防災"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
+            android:name=".train.MainActivity"
+            android:label="まぶ電車メモ"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
+            android:name=".worklog.MainActivity"
+            android:label="まぶ作業ログ"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <provider
+            android:name=".recorder.RecordingProvider"
+            android:authorities="jp.mabu.record.files"
+            android:exported="true"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>

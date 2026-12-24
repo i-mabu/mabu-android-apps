@@ -114,8 +114,8 @@ def write_manifest(folder, name, package, permissions):
         manifest = f'''<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="{package}"
-    android:versionCode="4"
-    android:versionName="1.3.0">
+    android:versionCode="5"
+    android:versionName="1.4.0">
 {perms}
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <application
