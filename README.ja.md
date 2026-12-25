@@ -103,6 +103,7 @@ Gradleを使わず、Android SDK の道具（aapt2 / javac / d8 / zipalign / apk
 ## 権限について
 
 通信権限（INTERNET）を持つアプリはありません。使う権限は必要なものだけです。
+`tools/check_permissions.py` がビルド前に全マニフェストを許可リストで監査します。
 
 | アプリ | 権限 | 用途 |
 | --- | --- | --- |

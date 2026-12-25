@@ -104,7 +104,8 @@ Zero library dependencies; Java only.
 
 ## Permissions
 
-No app holds the INTERNET permission. Only the permissions each app needs:
+No app holds the INTERNET permission. Only the permissions each app needs.
+`tools/check_permissions.py` audits every manifest against an allowlist before building:
 
 | App | Permission | Purpose |
 | --- | --- | --- |

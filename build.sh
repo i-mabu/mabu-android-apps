@@ -45,6 +45,9 @@ if [ ! -f "$KEYSTORE" ]; then
   fi
 fi
 
+# 🔐 権限監査（通信権限なし・最小権限の約束を守る）
+python3 tools/check_permissions.py
+
 # 🧪 純粋ロジックのテスト
 echo "== logic tests =="
 rm -rf build/test-classes && mkdir -p build/test-classes
