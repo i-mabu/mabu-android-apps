@@ -1,4 +1,6 @@
 build/
 signing/
+*.keystore
+*.jks
 dist/
 __pycache__/

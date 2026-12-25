@@ -36,15 +36,19 @@ jobs:
           pip install "pillow>=10,<13"
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
 
-      # 🔐 正式署名鍵シークレットがあれば復号する（無ければデバッグ署名でビルド）
+      # 🔐 正式署名鍵シークレットを復号する（タグ時は未登録なら配布せず失敗させる）
       - name: 署名鍵の用意
         shell: bash
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
         run: |
           if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
             printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
             echo "RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          elif [ "$IS_TAG" = "true" ]; then
+            echo "::error::RELEASE_KEYSTORE_BASE64 シークレットが未登録です。正式署名なしでは配布しません"
+            exit 1
           fi
 
       # 🔎 全アプリのversionName一致と、タグ時はタグとの一致を確認する
@@ -128,7 +132,7 @@ jobs:
           lines = [
               "実機確認: 未実施",
               "本番反映: 対象外（配布物のみ）",
-              "署名: 正式署名鍵が未設定の間はデバッグ署名です。署名が前版と異なる場合は上書き更新できないため、アンインストール後に導入してください。",
+              "署名: 正式な配布署名鍵で署名しています。デバッグ署名の旧版からは上書き更新できないため、一度アンインストールしてから導入してください（データは引き継がれません）。",
               "オフラインで動くAndroidアプリのAPKです。インストール時に「提供元不明のアプリ」の許可が必要な場合があります。",
               "検証: 添付のSHA256SUMSでファイルのハッシュを確認できます。",
               "",
