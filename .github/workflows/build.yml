@@ -12,11 +12,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # 💡 キャンセルはPRのみ（main・タグの実行は最後まで通す）
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -29,7 +33,7 @@ jobs:
             "platforms;android-34" "build-tools;34.0.0" >/dev/null
       - name: Install Pillow and Japanese font
         run: |
-          pip install pillow
+          pip install "pillow>=10,<13"
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
 
       # 🔐 正式署名鍵シークレットがあれば復号する（無ければデバッグ署名でビルド）
@@ -43,21 +47,72 @@ jobs:
             echo "RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
           fi
 
+      # 🔎 全アプリのversionName一致と、タグ時はタグとの一致を確認する
+      - name: 版の一致確認
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          versions="$(grep -h 'android:versionName' apps/*/AndroidManifest.xml | sed 's/.*versionName="\([^"]*\)".*/\1/' | sort -u)"
+          count="$(printf '%s\n' "$versions" | grep -c .)"
+          if [ "$count" != "1" ]; then echo "::error::versionNameが揃っていません"; exit 1; fi
+          if [ "$IS_TAG" = "true" ]; then
+            base="${TAG#v}"; base="${base%%-*}"
+            if [ "$versions" != "$base" ]; then echo "::error::タグ $TAG と versionName $versions が一致しません"; exit 1; fi
+          fi
+
       - name: Build all APKs
         env:
           RELEASE_KEYSTORE_PASS: ${{ secrets.RELEASE_KEYSTORE_PASS }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASS: ${{ secrets.RELEASE_KEY_PASS }}
         run: ./build.sh
+      # 📦 APK数がアプリ数と一致するか確認する（成果物欠落の素通り防止）
+      - name: APK数の確認
+        shell: bash
+        run: |
+          apps="$(ls -d apps/*/ | wc -l)"
+          apks="$(ls dist/*.apk | wc -l)"
+          echo "apps=$apps apks=$apks"
+          if [ "$apps" != "$apks" ]; then echo "::error::APK数がアプリ数と一致しません"; exit 1; fi
+
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
           name: mabu-android-apps
           path: dist/*.apk
+          if-no-files-found: error
+
+  # 🔐 秘密情報の混入を履歴全体で検査する（検出値はログへ再掲しない）
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # 🚀 書き込み権限はタグ時のReleaseジョブだけに絞る
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mabu-android-apps
+          path: dist
 
       # 📝 Release本文を作る（先頭に実機確認・本番反映を明記し、CHANGELOG該当節を転記）
       - name: Release本文の生成
-        if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         env:
           TAG: ${{ github.ref_name }}
@@ -87,7 +142,6 @@ jobs:
 
       # 🚀 Releaseを作成する（APK＋SHA256SUMS添付。タグにハイフンがあればプレリリース）
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

@@ -75,7 +75,9 @@ javac -encoding UTF-8 -d build/test-classes \
   apps/morse/src/jp/mabu/morse/MorseLogic.java \
   apps/constellation/src/jp/mabu/constellation/ConstellationLogic.java \
   tests/TestMain.java
-java -cp build/test-classes TestMain
+# 🧪 テスト0件の素通りを防ぐ
+java -cp build/test-classes TestMain | tee build/test.log
+grep -Eq '^ALL [1-9][0-9]* TESTS PASSED' build/test.log
 
 build_app() {
   local app="$1" out="$2"
