@@ -23,8 +23,8 @@ SUITES = [
      ["image", "recorder", "disaster", "train", "worklog"]),
 ]
 
-VERSION_CODE = 6
-VERSION_NAME = "1.5.0"
+VERSION_CODE = 7
+VERSION_NAME = "1.6.0"
 
 
 def home_activity(suite, name, accent, members):
@@ -66,8 +66,15 @@ public class MainActivity extends Activity {{
 
 
 def manifest(suite, name, members, permissions):
-    perm_lines = "\n".join(
-        f'    <uses-permission android:name="{p}" />' for p in permissions)
+    def perm_line(p):
+        # 💡 "権限|maxSdk" 形式を単体版と同じく属性へ展開する
+        if "|" in p:
+            name, max_sdk = p.split("|")
+            return (f'    <uses-permission android:name="{name}"'
+                    f' android:maxSdkVersion="{max_sdk}" />')
+        return f'    <uses-permission android:name="{p}" />'
+
+    perm_lines = "\n".join(perm_line(p) for p in permissions)
     activities = []
     for member in members:
         label = APP_INFO[member][1]

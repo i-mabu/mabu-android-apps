@@ -1,3 +1,4 @@
+# 📌 CI＋リリースワークフロー（タグpush時はAPK41件＋SHA256SUMSをReleaseへ添付）
 name: Build APKs
 
 on:
@@ -7,12 +8,19 @@ on:
   pull_request:
   workflow_dispatch:
 
+# 🔐 既定は読み取りのみ。書き込みはビルド／Releaseジョブだけに絞る
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # 💡 キャンセルはPRのみ（main・タグの実行は最後まで通す）
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -23,22 +31,160 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-34" "build-tools;34.0.0" >/dev/null
+      # 💡 宣言とロックがずれていたら導入前に止める
+      - name: Check dependency lock
+        run: python3 scripts/check_dependencies.py
       - name: Install Pillow and Japanese font
         run: |
-          pip install pillow
+          pip install -r requirements-ci.txt -c requirements.lock.txt
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+
+      # 🔐 正式署名鍵シークレットを復号する（タグ時は未登録なら配布せず失敗させる）
+      - name: 署名鍵の用意
+        shell: bash
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          elif [ "$IS_TAG" = "true" ]; then
+            echo "::error::RELEASE_KEYSTORE_BASE64 シークレットが未登録です。正式署名なしでは配布しません"
+            exit 1
+          fi
+
+      # 🔎 全アプリのversionName一致と、タグ時はタグとの一致を確認する
+      - name: 版の一致確認
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          versions="$(grep -h 'android:versionName' apps/*/AndroidManifest.xml | sed 's/.*versionName="\([^"]*\)".*/\1/' | sort -u)"
+          count="$(printf '%s\n' "$versions" | grep -c .)"
+          if [ "$count" != "1" ]; then echo "::error::versionNameが揃っていません"; exit 1; fi
+          if [ "$IS_TAG" = "true" ]; then
+            base="${TAG#v}"; base="${base%%-*}"
+            if [ "$versions" != "$base" ]; then echo "::error::タグ $TAG と versionName $versions が一致しません"; exit 1; fi
+          fi
+
       - name: Build all APKs
+        env:
+          RELEASE_KEYSTORE_PASS: ${{ secrets.RELEASE_KEYSTORE_PASS }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASS: ${{ secrets.RELEASE_KEY_PASS }}
         run: ./build.sh
+      # 📦 APK数がアプリ数と一致するか確認する（成果物欠落の素通り防止）
+      - name: APK数の確認
+        shell: bash
+        run: |
+          apps="$(ls -d apps/*/ | wc -l)"
+          apks="$(ls dist/*.apk | wc -l)"
+          echo "apps=$apps apks=$apks"
+          if [ "$apps" != "$apks" ]; then echo "::error::APK数がアプリ数と一致しません"; exit 1; fi
+
       - name: Upload APK artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mabu-android-apps
           path: dist/*.apk
+          if-no-files-found: error
+
+  # 🔐 秘密情報の混入を履歴全体で検査する（検出値はログへ再掲しない）
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # 🚀 書き込み権限はタグ時のReleaseジョブだけに絞る
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mabu-android-apps
+          path: dist
+
+      # 📝 Release本文を作る（先頭に実機確認・本番反映を明記し、CHANGELOG該当節を転記）
+      - name: Release本文の生成
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          tag = os.environ["TAG"]
+          base = tag.lstrip("v").split("-")[0]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(rf"^## v?{re.escape(base)}(?:\s|（|$).*?\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+          if not m:
+              sys.exit(f"CHANGELOG.md に v{base} の節がありません")
+          lines = [
+              "実機確認: 未実施",
+              "本番反映: 対象外（配布物のみ）",
+              "署名: 正式な配布署名鍵で署名しています。デバッグ署名の旧版からは上書き更新できないため、一度アンインストールしてから導入してください（データは引き継がれません）。",
+              "オフラインで動くAndroidアプリのAPKです。インストール時に「提供元不明のアプリ」の許可が必要な場合があります。",
+              "検証: 添付のSHA256SUMSでファイルのハッシュを確認できます。",
+              "",
+              "## 変更内容",
+              "",
+              m.group(1).strip(),
+              "",
+          ]
+          open("release-notes.md", "w", encoding="utf-8").write("\n".join(lines))
+          PY
+
+      # 🚀 Releaseを作成する（APK＋SHA256SUMS添付。タグにハイフンがあればプレリリース）
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.apk \
-            --title "$GITHUB_REF_NAME" \
-            --notes "オフラインで動くAndroidアプリのAPKです。インストール時に「提供元不明のアプリ」の許可が必要な場合があります。"
+          (cd dist && sha256sum ./*.apk > SHA256SUMS && cat SHA256SUMS)
+          if [[ "$TAG" == *-* ]]; then pre="true"; else pre="false"; fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.apk dist/SHA256SUMS --clobber
+            gh release edit "$TAG" --notes-file release-notes.md --prerelease="$pre"
+          elif [ "$pre" = "true" ]; then
+            gh release create "$TAG" dist/*.apk dist/SHA256SUMS --verify-tag --prerelease \
+              --title "$TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" dist/*.apk dist/SHA256SUMS --verify-tag \
+              --title "$TAG" --notes-file release-notes.md
+          fi
+
+  # 📌 既知の脆弱性がある依存で失敗させる
+  audit:
+    name: dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      # 💡 監査対象が読めていることを件数で確かめてから監査する
+      - name: Check dependency lock
+        run: python scripts/check_dependencies.py
+      - name: Install pip-audit
+        run: python -m pip install "pip-audit==2.10.1"
+      # 💡 Pillow 13.0.0のCVE-2026-137940は修正版が無いため1件だけ除外する
+      # 💡 修正版が出たらこの除外を外す（2026-12-25確認）
+      - name: Audit dependencies
+        run: >-
+          pip-audit -r requirements.lock.txt --no-deps --disable-pip
+          --ignore-vuln CVE-2026-137940

@@ -1,0 +1,4 @@
+# 📌 CI用依存のロック（2026-12-25解決）
+# 💡 直接依存はrequirements-ci.txtで固定する
+# 💡 更新手順はCONTRIBUTING.ja.mdの「依存関係の更新」を参照
+pillow==13.0.0
