@@ -85,7 +85,7 @@ jobs:
           if [ "$apps" != "$apks" ]; then echo "::error::APK数がアプリ数と一致しません"; exit 1; fi
 
       - name: Upload APK artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mabu-android-apps
           path: dist/*.apk
