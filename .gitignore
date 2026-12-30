@@ -4,3 +4,9 @@ signing/
 *.jks
 dist/
 __pycache__/
+*.apk
+*.aab
+local.properties
+.DS_Store
+Thumbs.db
+.idea/

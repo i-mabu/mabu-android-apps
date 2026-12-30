@@ -3,6 +3,8 @@
 
 ## [Unreleased]
 
+- `.gitignore` にAPK/AAB・`local.properties`・OS・エディタ生成物を補完した（生成APKは `dist/` 配下だが、ルート等へ置いた場合の誤コミット防止）
+
 - 依存関係の不安定化を防ぐ機構をそろえた（CI用Pillowを `requirements-ci.txt` で脆弱性修正版13.0.0へ固定、`requirements.lock.txt`・ロック一致検査・CI依存監査 `pip-audit`、Dependabot週次・minor/patchグループ化・major分離、更新・戻し手順の文書化）。Pillow 13.0.0のCVE-2026-137940は修正版が無いため監査で1件だけ除外（2026-12-25確認）
 
 - 参考プロジェクト比較による改善（#2）: 全マニフェストの権限許可リスト監査（`tools/check_permissions.py`）をビルド前に追加し、まとめ版マニフェストの権限表記不整合を修正。バージョンを1.6.0（versionCode 7）へ更新
